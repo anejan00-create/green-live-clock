@@ -1,4 +1,3 @@
-
 package com.greenclock.live
 
 import android.service.wallpaper.WallpaperService
@@ -7,9 +6,9 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Color
 import android.graphics.Typeface
-import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
+import android.os.Build
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -34,9 +33,7 @@ class GreenWallpaperService : WallpaperService() {
         private val drawTask = object : Runnable {
             override fun run() {
                 drawClock()
-                if (visible) {
-                    handler.postDelayed(this, 1000)
-                }
+                if (visible) handler.postDelayed(this, 1000)
             }
         }
 
@@ -65,6 +62,7 @@ class GreenWallpaperService : WallpaperService() {
         private fun persianDigits(value: String): String {
             val english = "0123456789"
             val persian = "۰۱۲۳۴۵۶۷۸۹"
+
             return value.map { ch ->
                 val index = english.indexOf(ch)
                 if (index >= 0) persian[index] else ch
@@ -77,6 +75,7 @@ class GreenWallpaperService : WallpaperService() {
 
             try {
                 canvas = holder.lockCanvas()
+
                 if (canvas != null) {
                     val w = canvas.width.toFloat()
                     val h = canvas.height.toFloat()
@@ -100,16 +99,35 @@ class GreenWallpaperService : WallpaperService() {
                         (cal.get(Calendar.DAY_OF_WEEK) + 5) % 7
                     ]
 
+                    val solarDate: String
+                    val lunarDate: String
+
+                    if (Build.VERSION.SDK_INT >= 24) {
+                        solarDate =
+                            android.icu.text.SimpleDateFormat(
+                                "yyyy/MM/dd",
+                                android.icu.util.ULocale(
+                                    "fa_IR@calendar=persian"
+                                )
+                            ).format(now)
+
+                        lunarDate =
+                            android.icu.text.SimpleDateFormat(
+                                "yyyy/MM/dd",
+                                android.icu.util.ULocale(
+                                    "ar_SA@calendar=islamic-umalqura"
+                                )
+                            ).format(now)
+                    } else {
+                        solarDate = "نیازمند اندروید ۷ به بالا"
+                        lunarDate = "نیازمند اندروید ۷ به بالا"
+                    }
+
                     val p = paint
 
                     p.color = Color.rgb(255, 217, 115)
                     p.textSize = 27f * resources.displayMetrics.scaledDensity
-                    canvas.drawText(
-                        weekday,
-                        w / 2,
-                        h * 0.30f,
-                        p
-                    )
+                    canvas.drawText(weekday, w / 2, h * 0.30f, p)
 
                     p.color = Color.rgb(89, 255, 140)
                     p.textSize = 85f * resources.displayMetrics.scaledDensity
@@ -121,11 +139,19 @@ class GreenWallpaperService : WallpaperService() {
                     )
 
                     p.color = Color.rgb(255, 217, 115)
-                    p.textSize = 25f * resources.displayMetrics.scaledDensity
+                    p.textSize = 23f * resources.displayMetrics.scaledDensity
                     canvas.drawText(
-                        "تاریخ شمسی و قمری در مرحله بعد اضافه می‌شود",
+                        "شمسی: ${persianDigits(solarDate)}",
                         w / 2,
-                        h * 0.58f,
+                        h * 0.57f,
+                        p
+                    )
+
+                    p.textSize = 21f * resources.displayMetrics.scaledDensity
+                    canvas.drawText(
+                        "قمری: ${persianDigits(lunarDate)}",
+                        w / 2,
+                        h * 0.65f,
                         p
                     )
                 }
