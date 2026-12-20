@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "GreenLiveClock"
 include(":app")
+project(":app").projectDir = file("app/app")
