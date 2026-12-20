@@ -1,4 +1,3 @@
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -7,6 +6,14 @@ plugins {
 android {
     namespace = "com.greenclock.live"
     compileSdk = 35
+
+    sourceSets {
+        getByName("main") {
+            manifest.srcFile("app/src/main/AndroidManifest.xml")
+            java.srcDirs("app/src/main/java")
+            res.srcDirs("app/src/main/res")
+        }
+    }
 
     defaultConfig {
         applicationId = "com.greenclock.live"
